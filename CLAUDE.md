@@ -11,3 +11,7 @@ PWA de révision de définitions en répétition espacée (FSRS), pour iPhone. H
 - Nouveau fichier dans le site : ajoute-le à `APP_FILES` dans `sw.js` et change le numéro de `CACHE` (`lexique-v1` → `lexique-v2`).
 - `vendor/ts-fsrs/` est une copie de la librairie (licence MIT) : ne pas la modifier.
 - L'adresse du site ne doit pas changer (majuscules comprises) : l'app installée et ses données y sont liées.
+
+## Reprise
+- Où on en est : `docs/REPRISE.md` (pas un fichier du site : ne pas l'ajouter à `APP_FILES`). Lis-le en début de session.
+- Mets-le à jour dans chaque commit qui change l'état du projet, et quand je dis « on s'arrête » (puis commit). Court : où on en est, ce qui attend ma réponse, prochaine étape. L'historique, c'est `git log`.
