@@ -22,7 +22,7 @@ Réviser mes définitions sur l'iPhone : Anki n'est que sur l'ordinateur, et les
 | Données | Dans l'appareil (`localStorage`, clé `lexique.v1`) + sauvegarde JSON |
 | Synchro iPhone ↔ PC (prévue) | Un fichier dans un dépôt GitHub **privé** `lexique-donnees`, un jeton par appareil. Remplace « aucun serveur ni compte » |
 | PC (prévu) | App installée depuis Edge/Chrome, pas de `.exe` |
-| Animation (prévue) | Au défilement, dans l'app (Cartes et Plus), en CSS seul, iOS 26 minimum |
+| Animation | Au défilement, dans l'app (Cartes et Plus), en CSS seul, iOS 26 minimum (sinon : affichage normal). Lignes de la liste à hauteur fixe, mot sur une seule ligne : c'est ce qui garde 1 000 cartes fluides |
 | Widget iPhone (prévu) | « Un mot à deviner », affiché par l'app Claude (iOS 26.4 minimum), sans progression ni synchro |
 | Hors ligne | Service worker « réseau d'abord » |
 | Import | Export texte d'Anki ou liste `mot ; définition` |
@@ -32,12 +32,14 @@ Réviser mes définitions sur l'iPhone : Anki n'est que sur l'ordinateur, et les
 ## Où on en est (24 déc. 2026)
 - ✅ Appli V1 complète : révision FSRS, cartes (ajout, modif, suppression, recherche), import Anki, sauvegarde JSON, hors ligne, mode sombre.
 - ✅ Plan de la V2 validé, en 5 lots : `docs/superpowers/specs/2026-12-24-v2-design.md`.
-- 🔄 Lot 1 : pull request de la V1 vers `main` ouverte. Le site n'est pas encore en ligne.
+- ✅ Lot 2 : animation au défilement, testée dans Chromium seulement. À juger sur l'iPhone.
+- 🔄 Lots 1 et 2 ensemble dans la pull request n° 1, pas encore fusionnée. Le site n'est pas encore en ligne.
+- Claude Code ne peut ni fusionner ni activer Pages (accès refusé, erreur 403) : c'est à moi de le faire.
 
 ## En attente de moi
-1. Fusionner la pull request, puis activer GitHub Pages (Settings → Pages → branche `main`, dossier `/ (root)`).
+1. Dans Safari : fusionner https://github.com/eliotvasic-ui/Lexique/pull/1, puis activer Pages sur https://github.com/eliotvasic-ui/Lexique/settings/pages (`Deploy from a branch`, `main`, `/ (root)`, Save).
 2. L'installer sur l'iPhone (Safari → Partager → Sur l'écran d'accueil) et importer mes cartes Anki.
 3. Pour le widget : donner un export de mes cartes, et vérifier que l'iPhone est en iOS 26.4 ou plus.
 
 ## Prochaine étape
-Lot 2 (animation au défilement), une fois la pull request fusionnée. Une pull request par lot, en repartant de `main`.
+Lot 3 (version PC), une fois la pull request n° 1 fusionnée. Ensuite, une pull request par lot, en repartant de `main`.

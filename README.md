@@ -14,7 +14,7 @@ et garde tes cartes **dans le téléphone** (aucun serveur, aucun compte).
 - 20 nouvelles cartes par jour, réglable dans l'onglet **Plus**
 - Import d'un export texte d'Anki ou d'une liste `mot ; définition`
 - Sauvegarde complète (cartes + progression) en fichier JSON, et restauration
-- Hors ligne, mode sombre automatique, animation de retournement
+- Hors ligne, mode sombre automatique, carte qui se retourne, animation au défilement (iOS 26 ou plus)
 
 ---
 
@@ -111,7 +111,7 @@ stockage du téléphone, pas dans les fichiers du site.
 | Fichier | Rôle |
 |---|---|
 | `index.html` | La page unique : écrans Réviser, Cartes, Plus et fenêtre d'édition |
-| `css/style.css` | Styles mobile, mode sombre, zones de sécurité, animation de la carte |
+| `css/style.css` | Styles mobile, mode sombre, zones de sécurité, retournement de la carte, animation au défilement |
 | `js/app.js` | Navigation et branchement des boutons de chaque écran |
 | `js/store.js` | Lecture/écriture des cartes dans le stockage du téléphone |
 | `js/srs.js` | Planification FSRS : noter, cartes du jour, quota de nouvelles |

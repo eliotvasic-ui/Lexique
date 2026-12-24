@@ -379,6 +379,96 @@ textarea.input { resize: vertical; min-height: 110px; }
   to   { opacity: 1; transform: none; }
 }
 
+/* ---------- Animation au défilement (écrans Cartes et Plus) ----------
+   Ici, ce n'est pas le temps qui fait avancer l'animation, c'est le doigt :
+   - scroll() : avance selon la distance défilée depuis le haut de l'écran ;
+   - view()   : avance selon la position de l'élément dans la zone visible.
+   Il faut iOS 26 ou plus. En dessous, ou si l'iPhone demande moins d'animations,
+   tout ce bloc est ignoré et l'app s'affiche normalement. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* La marge du haut passe de l'écran au titre : le fond flou peut ainsi couvrir l'encoche */
+    #view-cards, #view-more {
+      --bar: calc(env(safe-area-inset-top) + 46px);   /* hauteur de la barre une fois réduite */
+      padding-top: 0;
+      scroll-padding-top: calc(var(--bar) + 8px);     /* un champ sélectionné ne se cache pas dessous */
+    }
+
+    /* Le titre défile de 10 px, puis reste collé en haut */
+    #view-cards > .view-header, #view-more > .view-header {
+      position: sticky;
+      top: -10px;
+      z-index: 1;
+      margin: 0 calc(env(safe-area-inset-right) * -1 - 16px)
+              16px calc(env(safe-area-inset-left) * -1 - 16px);
+      padding: calc(env(safe-area-inset-top) + 16px)
+               calc(env(safe-area-inset-right) + 16px)
+               0 calc(env(safe-area-inset-left) + 16px);
+      pointer-events: none;       /* les boutons qui passent dessous restent touchables */
+    }
+
+    /* Le fond flou : invisible en haut de page, il apparaît sur les 48 premiers pixels */
+    #view-cards > .view-header::before, #view-more > .view-header::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: calc(var(--bar) + 10px);
+      z-index: -1;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      animation: bar-show linear both;
+      animation-timeline: scroll();
+      animation-range: 0 48px;
+    }
+
+    /* Le grand titre rétrécit, le nombre de cartes s'efface */
+    #view-cards > .view-header h1, #view-more > .view-header h1 {
+      transform-origin: left center;
+      animation: title-shrink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 48px;
+    }
+    #view-cards > .view-header .due {
+      animation: count-hide linear both;
+      animation-timeline: scroll();
+      animation-range: 0 24px;
+    }
+
+    /* Lignes et panneaux : deux animations, l'arrivée par le bas puis la sortie par le haut.
+       « view(block var(--bar) 0px) » : la zone visible commence sous la barre du titre, pas derrière.
+       La sortie est en « forwards » seul, sinon elle écraserait l'arrivée avant de commencer. */
+    .card-item, #view-more > .panel {
+      animation: rise linear both, leave linear forwards;
+      animation-timeline: view(block var(--bar) 0px);
+    }
+    /* Une ligne est nette dès qu'elle est entièrement visible : la dernière de la liste aussi */
+    .card-item { animation-range: entry 0% entry 100%, exit 0% exit 100%; }
+
+    /* Avec 1 000 cartes, calculer toutes les animations à chaque image ferait saccader :
+       « content-visibility: auto » saute les lignes hors écran. Pour que la liste ne bouge pas
+       quand une ligne est sautée, toutes ont la même hauteur (d'où le mot sur une seule ligne).
+       108 = 76 (ligne) + 8 (espacement) + 24 (place pour glisser sans être coupée, reprise par la marge) */
+    .card-list > li { content-visibility: auto; height: 108px; margin-bottom: -24px; }
+    .card-item { height: 76px; }
+    .card-item-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Un panneau est haut : distance fixe, pour ne pas lire un texte à moitié transparent */
+    #view-more > .panel { animation-range: entry 0% entry 120px, exit calc(100% - 120px) exit 100%; }
+  }
+}
+
+@keyframes bar-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes title-shrink { to { transform: scale(0.62); } }
+@keyframes count-hide { to { opacity: 0; } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes leave { to { opacity: 0.2; transform: scale(0.96); } }
+
 /* ---------- Moins d'animations si l'iPhone le demande (Accessibilité > Mouvement) ---------- */
 @media (prefers-reduced-motion: reduce) {
   .flashcard-inner { transition: none; }
