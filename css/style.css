@@ -76,7 +76,7 @@ button, label.btn, .tab, .flashcard { touch-action: manipulation; user-select: n
 h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 h2 { font-size: 19px; margin: 0 0 6px; }
 a { color: var(--accent); }
-code { font-size: 0.9em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+code { font-size: 0.9em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
 
 /* Masqué à l'écran mais lisible par VoiceOver (pour les <input type=file>) */
 .visually-hidden {
@@ -96,13 +96,14 @@ code { font-size: 0.9em; background: var(--surface-2); padding: 1px 6px; border-
 
 .view {
   flex: 1;
+  min-width: 0;                 /* un texte long ne peut pas élargir l'écran */
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  /* Zones de sécurité : encoche/Dynamic Island en haut, bords arrondis sur les côtés */
-  padding: calc(env(safe-area-inset-top) + 16px)
-           calc(env(safe-area-inset-right) + 16px)
-           16px
-           calc(env(safe-area-inset-left) + 16px);
+  /* Marges : zones de sécurité (encoche/Dynamic Island en haut, bords arrondis sur les côtés) + 16 px.
+     Celles des côtés sont des variables : le titre collé et la version PC s'en servent aussi. */
+  --left: calc(env(safe-area-inset-left) + 16px);
+  --right: calc(env(safe-area-inset-right) + 16px);
+  padding: calc(env(safe-area-inset-top) + 16px) var(--right) 16px var(--left);
 }
 
 .view-header { margin-bottom: 16px; }
@@ -296,6 +297,9 @@ textarea.input { resize: vertical; min-height: 110px; }
 .rate-good  { color: var(--good);  background: var(--good-bg); }
 .rate-easy  { color: var(--easy);  background: var(--easy-bg); }
 
+/* Rappel des raccourcis clavier : caché, sauf s'il y a une souris (voir la partie PC) */
+.key { display: none; }
+
 .empty {
   flex: 1;
   display: flex;
@@ -400,11 +404,8 @@ textarea.input { resize: vertical; min-height: 110px; }
       position: sticky;
       top: -10px;
       z-index: 1;
-      margin: 0 calc(env(safe-area-inset-right) * -1 - 16px)
-              16px calc(env(safe-area-inset-left) * -1 - 16px);
-      padding: calc(env(safe-area-inset-top) + 16px)
-               calc(env(safe-area-inset-right) + 16px)
-               0 calc(env(safe-area-inset-left) + 16px);
+      margin: 0 calc(var(--right) * -1) 16px calc(var(--left) * -1);   /* d'un bord à l'autre */
+      padding: calc(env(safe-area-inset-top) + 16px) var(--right) 0 var(--left);
       pointer-events: none;       /* les boutons qui passent dessous restent touchables */
     }
 
@@ -468,6 +469,61 @@ textarea.input { resize: vertical; min-height: 110px; }
   to   { opacity: 1; transform: none; }
 }
 @keyframes leave { to { opacity: 0.2; transform: scale(0.96); } }
+
+/* ---------- PC : grand écran et souris ---------- */
+
+/* À partir de 900 px de large : onglets à gauche, contenu à droite */
+@media (min-width: 900px) {
+  .app { --side: 200px; flex-direction: row; max-width: none; }
+
+  .tabbar {
+    order: -1;                  /* passe avant les écrans, donc à gauche */
+    flex-direction: column;
+    gap: 4px;
+    width: var(--side);
+    padding: 20px 12px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+  }
+  .tabbar::before { content: "Lexique"; padding: 0 12px 16px; font-size: 20px; font-weight: 700; }
+  .tab { flex: none; flex-direction: row; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 16px; }
+  .tab[aria-current="page"] { background: var(--accent-soft); }
+  .badge { position: static; margin-left: auto; }
+
+  /* Contenu centré : 640 px de large, 880 px pour la liste. La marge est ce qui reste de chaque côté. */
+  .view { --width: 640px; --left: max(32px, (100vw - var(--side) - var(--width)) / 2); --right: var(--left); }
+  #view-cards { --width: 880px; }
+
+  /* Réviser : une carte de taille raisonnable, centrée en hauteur avec ses boutons */
+  .stage { max-height: 440px; margin-top: auto; }
+  .actions, .ratings { margin-bottom: auto; }
+
+  /* Cartes : bouton et recherche côte à côte, puis 2 colonnes */
+  .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+  .toolbar .btn { width: auto; flex: none; }
+  .search { margin: 0; }
+  .card-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+
+  .sheet { margin: auto; }      /* pas de clavier à l'écran : la fenêtre d'édition est au centre */
+}
+
+/* Avec une souris, quelle que soit la largeur : survol et touches du clavier */
+@media (hover: hover) and (pointer: fine) {
+  .card-item:hover, .tab:not([aria-current]):hover { background: var(--surface-2); }
+  .btn:hover, .rate:hover { filter: brightness(0.95); }
+
+  .key {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font: 600 12px/1.4 var(--font);
+    opacity: 0.6;
+  }
+  .btn .key { margin-left: 12px; }
+  .rate .key { margin-top: 6px; }
+}
+.card-item:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 
 /* ---------- Moins d'animations si l'iPhone le demande (Accessibilité > Mouvement) ---------- */
 @media (prefers-reduced-motion: reduce) {
