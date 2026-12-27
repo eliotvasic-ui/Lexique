@@ -1,8 +1,8 @@
 # Lexique
 
 Web app de révision de définitions par **répétition espacée** (algorithme FSRS),
-pensée pour l'iPhone : elle s'installe sur l'écran d'accueil, marche hors ligne
-et garde tes cartes **dans le téléphone** (aucun serveur, aucun compte).
+pensée pour l'iPhone, et utilisable sur PC : elle s'installe comme une app, marche hors ligne
+et garde tes cartes **dans l'appareil** (aucun serveur, aucun compte).
 
 ## Fonctionnalités
 
@@ -15,6 +15,7 @@ et garde tes cartes **dans le téléphone** (aucun serveur, aucun compte).
 - Import d'un export texte d'Anki ou d'une liste `mot ; définition`
 - Sauvegarde complète (cartes + progression) en fichier JSON, et restauration
 - Hors ligne, mode sombre automatique, carte qui se retourne, animation au défilement (iOS 26 ou plus)
+- Sur PC : grand écran sur 2 colonnes, raccourcis clavier, plusieurs fenêtres en même temps
 
 ---
 
@@ -50,6 +51,26 @@ Le site est servi tel quel depuis la branche `main` (pas de compilation).
 | Supprimer l'icône efface tout | Les données vivent dans l'app installée | **Exporte une sauvegarde** avant de la supprimer |
 | Changer de téléphone | Rien n'est synchronisé | Exporte la sauvegarde, puis **Restaurer…** sur le nouveau |
 
+### Installer l'app sur PC
+
+1. Ouvre l'adresse du site dans **Edge** ou **Chrome** (Firefox ne sait pas installer ce type d'app).
+2. Onglet **Plus** → **Installer sur cet appareil**. Si le bouton n'est pas là, utilise l'icône
+   d'installation à droite dans la barre d'adresse.
+3. Lexique s'ouvre dans sa propre fenêtre. Épingle-le à la barre des tâches si tu veux.
+
+| Touche | Effet (écran Réviser) |
+|---|---|
+| **Espace** ou **Entrée** | Retourner la carte |
+| **1** **2** **3** **4** | À revoir, Difficile, Bien, Facile (rangée du haut sans Maj, ou pavé numérique) |
+
+⚠️ Pièges à connaître :
+
+| Piège | Pourquoi | Quoi faire |
+|---|---|---|
+| Le PC et l'iPhone n'ont pas les mêmes cartes | Rien n'est synchronisé pour l'instant | Révise sur un seul des deux, ou **Exporter** sur l'un puis **Restaurer…** sur l'autre (ça remplace tout) |
+| Les cartes ont « disparu » sur PC | Edge et Chrome ont chacun leur propre stockage | Garde toujours le même navigateur |
+| Effacer les données de navigation | Ça peut aussi effacer les cartes | **Exporte une sauvegarde** avant |
+
 ## 3. Importer tes cartes Anki
 
 Dans Anki (sur ordinateur) :
@@ -80,7 +101,7 @@ Seul le **premier** `;` sépare le mot de la définition : la définition peut e
 ## 4. Sauvegarder et restaurer
 
 - **Exporter** (onglet Plus) ouvre la feuille de partage : **Enregistrer dans
-  Fichiers**, OneDrive, Drive… Le fichier `lexique-AAAA-MM-JJ.json` contient
+  Fichiers**, OneDrive, Drive… Sur PC, il est téléchargé. Le fichier `lexique-AAAA-MM-JJ.json` contient
   toutes les cartes, ta progression et tes réglages.
 - **Restaurer…** relit ce fichier et **remplace tout** le contenu de l'app
   (après confirmation).
@@ -91,7 +112,7 @@ Seul le **premier** `;` sépare le mot de la définition : la définition peut e
 
 Le service worker fonctionne en **« réseau d'abord »** : dès que tu as du
 réseau, l'app charge la dernière version publiée ; sans réseau, elle utilise
-la copie gardée dans le téléphone.
+la copie gardée dans l'appareil.
 
 1. Modifie les fichiers et pousse-les sur `main`.
 2. Attends ~1 minute que GitHub Pages republie.
@@ -102,7 +123,7 @@ Si tu **ajoutes un nouveau fichier** au site, ajoute-le à la liste `APP_FILES`
 de `sw.js` et change le numéro de `CACHE` (`lexique-v1` → `lexique-v2`).
 
 Tes cartes ne sont jamais touchées par une mise à jour : elles sont dans le
-stockage du téléphone, pas dans les fichiers du site.
+stockage de l'appareil, pas dans les fichiers du site.
 
 ---
 
@@ -111,9 +132,9 @@ stockage du téléphone, pas dans les fichiers du site.
 | Fichier | Rôle |
 |---|---|
 | `index.html` | La page unique : écrans Réviser, Cartes, Plus et fenêtre d'édition |
-| `css/style.css` | Styles mobile, mode sombre, zones de sécurité, retournement de la carte, animation au défilement |
+| `css/style.css` | Styles mobile, mode sombre, zones de sécurité, retournement de la carte, animation au défilement, version PC |
 | `js/app.js` | Navigation et branchement des boutons de chaque écran |
-| `js/store.js` | Lecture/écriture des cartes dans le stockage du téléphone |
+| `js/store.js` | Lecture/écriture des cartes dans le stockage de l'appareil, et mise à jour entre deux fenêtres |
 | `js/srs.js` | Planification FSRS : noter, cartes du jour, quota de nouvelles |
 | `js/import.js` | Lecture des exports Anki, des listes et des sauvegardes JSON |
 | `sw.js` | Service worker : fonctionnement hors ligne |

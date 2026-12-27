@@ -41,8 +41,19 @@ function refresh() {
 }
 
 for (const tab of document.querySelectorAll('.tab')) {
-  tab.addEventListener('click', () => showView(tab.dataset.view));
+  tab.addEventListener('click', () => {
+    showView(tab.dataset.view);
+    // Sur PC : le focus passe de l'onglet à la carte, pour qu'Espace la retourne tout de suite
+    if (currentView === 'review') flashcard.focus({ preventScroll: true });
+  });
 }
+
+// Des données ont changé dans une autre fenêtre : on redessine, sauf si une définition
+// attend sa note (la carte ne doit pas changer sous les yeux).
+store.onChangeElsewhere(() => {
+  if (currentView === 'review' && !$('#ratings').hidden) renderCounters(new Date());
+  else refresh();
+});
 
 // =========================================================
 // Écran Réviser
@@ -126,7 +137,9 @@ function flip() {
 // Enregistre la note donnée à la carte, puis passe à la suivante.
 function rateCurrent(rating) {
   if (!current || $('#ratings').hidden) return;
-  store.updateCard(current.id, srs.rate(current, rating, new Date()));
+  // On relit la carte : elle a pu être notée ou supprimée dans une autre fenêtre entre-temps
+  const card = store.getCard(current.id);
+  if (card) store.updateCard(card.id, srs.rate(card, rating, new Date()));
   renderReview();
 }
 
@@ -174,9 +187,16 @@ for (const btn of document.querySelectorAll('.rate')) {
 // Raccourcis clavier (utile sur ordinateur) : Espace = retourner, 1 à 4 = noter.
 document.addEventListener('keydown', (event) => {
   if (currentView !== 'review' || document.querySelector('dialog[open]')) return;
-  if (event.target.closest('input, textarea, button')) return;   // laisse ces éléments réagir normalement
+  // Touche maintenue, ou raccourci du navigateur (Ctrl+1 = premier onglet) : on ne fait rien
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+
+  // « code » = la touche physique, « key » = le caractère tapé. Sur un clavier AZERTY, la touche 1
+  // tape « & » : on regarde donc « code » (rangée du haut ou pavé numérique).
+  const digit = /^(?:Digit|Numpad)([1-4])$/.exec(event.code);
+  if (digit) { rateCurrent(Number(digit[1])); return; }
+
+  if (event.target.closest('button')) return;   // Espace et Entrée activent déjà le bouton sélectionné
   if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); flip(); }
-  if (['1', '2', '3', '4'].includes(event.key)) rateCurrent(Number(event.key));
 });
 
 // Quand on revient sur l'app (elle était en arrière-plan), on rafraîchit
@@ -266,7 +286,9 @@ $('#card-form').addEventListener('submit', (event) => {
     && store.normalizeWord(c.word) === store.normalizeWord(word));
   if (twin && !confirm(`« ${twin.word} » existe déjà. Enregistrer quand même ?`)) return;
 
-  if (editingId) store.updateCard(editingId, { word, definition });   // la progression est gardée
+  // Carte existante : la progression est gardée. Si elle vient d'être supprimée dans une autre
+  // fenêtre, on la recrée plutôt que de perdre le texte tapé.
+  if (editingId && store.getCard(editingId)) store.updateCard(editingId, { word, definition });
   else store.addCards([{ word, definition, fsrs: srs.newSchedule() }]);
   dialog.close();
   refresh();
@@ -319,7 +341,7 @@ function importText(text) {
       + 'ou un export texte d\'Anki.';
   }
 
-  // Doublons : déjà dans le téléphone, ou en double dans le fichier lui-même
+  // Doublons : déjà dans l'appareil, ou en double dans le fichier lui-même
   const known = new Set(store.getCards().map((c) => store.normalizeWord(c.word)));
   const fresh = [];
   for (const entry of entries) {
@@ -399,7 +421,7 @@ $('#restore-file').addEventListener('change', async (event) => {
   try {
     const backup = importer.parseBackup(await file.text());
     const current = store.getCards().length;
-    const message = `Remplacer les cartes du téléphone (${plural(current, 'carte')}) par celles de la `
+    const message = `Remplacer les cartes de cet appareil (${plural(current, 'carte')}) par celles de la `
       + `sauvegarde (${plural(backup.cards.length, 'carte')}) ? La progression actuelle sera perdue.`;
     if (current > 0 && !confirm(message)) return;
     store.replaceAll(backup);
@@ -424,6 +446,23 @@ $('#new-per-day').addEventListener('change', (event) => {
   event.target.value = newPerDay;
   renderCounters(new Date());
 });
+
+// ---------- Installation sur PC (Edge, Chrome) ----------
+
+// Le navigateur prévient quand l'app est installable. On garde son événement de côté
+// pour ouvrir sa fenêtre d'installation au clic. Safari et Firefox ne l'envoient jamais :
+// le panneau reste alors caché.
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installEvent = event;
+  $('#install-panel').hidden = false;
+});
+$('#btn-install').addEventListener('click', () => {
+  $('#install-panel').hidden = true;      // l'événement ne sert qu'une fois
+  installEvent.prompt();
+});
+window.addEventListener('appinstalled', () => { $('#install-panel').hidden = true; });
 
 // =========================================================
 // Hors ligne : enregistrement du service worker (sw.js)

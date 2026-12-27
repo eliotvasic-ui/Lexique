@@ -38,7 +38,7 @@
           <div class="flashcard-inner">
             <div class="face face-front">
               <p class="face-word" id="card-word"></p>
-              <p class="face-hint">Touche pour voir la définition</p>
+              <p class="face-hint">Retourne la carte pour voir la définition</p>
             </div>
             <div class="face face-back">
               <p class="face-word face-word-small" id="card-word-back"></p>
@@ -50,15 +50,15 @@
 
       <!-- Avant de retourner : un gros bouton à portée de pouce -->
       <div class="actions" id="show-bar" hidden>
-        <button class="btn btn-primary btn-block" id="btn-show" type="button">Voir la définition</button>
+        <button class="btn btn-primary btn-block" id="btn-show" type="button">Voir la définition<kbd class="key">Espace</kbd></button>
       </div>
 
-      <!-- Après avoir retourné : les 4 notes FSRS -->
+      <!-- Après avoir retourné : les 4 notes FSRS. <kbd> = touche du clavier, visible seulement avec une souris -->
       <div class="ratings" id="ratings" hidden>
-        <button class="rate rate-again" type="button" data-rating="1">À revoir<small data-interval="1"></small></button>
-        <button class="rate rate-hard" type="button" data-rating="2">Difficile<small data-interval="2"></small></button>
-        <button class="rate rate-good" type="button" data-rating="3">Bien<small data-interval="3"></small></button>
-        <button class="rate rate-easy" type="button" data-rating="4">Facile<small data-interval="4"></small></button>
+        <button class="rate rate-again" type="button" data-rating="1">À revoir<small data-interval="1"></small><kbd class="key">1</kbd></button>
+        <button class="rate rate-hard" type="button" data-rating="2">Difficile<small data-interval="2"></small><kbd class="key">2</kbd></button>
+        <button class="rate rate-good" type="button" data-rating="3">Bien<small data-interval="3"></small><kbd class="key">3</kbd></button>
+        <button class="rate rate-easy" type="button" data-rating="4">Facile<small data-interval="4"></small><kbd class="key">4</kbd></button>
       </div>
 
       <!-- Messages quand il n'y a rien à afficher -->
@@ -75,9 +75,12 @@
         <h1 id="t-cards">Cartes</h1>
         <p class="due" id="cards-count"></p>
       </header>
-      <button class="btn btn-primary btn-block" id="btn-add" type="button">+ Ajouter une carte</button>
-      <input class="input search" id="search" type="search" placeholder="Rechercher un mot ou une définition"
-             autocomplete="off" autocorrect="off" spellcheck="false">
+      <!-- L'un sous l'autre sur téléphone, côte à côte sur grand écran -->
+      <div class="toolbar">
+        <button class="btn btn-primary btn-block" id="btn-add" type="button">+ Ajouter une carte</button>
+        <input class="input search" id="search" type="search" placeholder="Rechercher un mot ou une définition"
+               autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
       <ul class="card-list" id="card-list"></ul>
       <p class="empty-text" id="cards-empty" hidden></p>
     </section>
@@ -87,6 +90,13 @@
       <header class="view-header">
         <h1 id="t-more">Plus</h1>
       </header>
+
+      <!-- Affiché par app.js seulement si le navigateur sait installer l'app (Edge, Chrome) -->
+      <div class="panel" id="install-panel" hidden>
+        <h2>Installer Lexique</h2>
+        <p class="help">Une vraie fenêtre à part, avec son icône, qui marche aussi sans réseau.</p>
+        <button class="btn btn-primary btn-block" id="btn-install" type="button">Installer sur cet appareil</button>
+      </div>
 
       <div class="panel">
         <h2>Importer des cartes</h2>
@@ -104,7 +114,7 @@
 
       <div class="panel">
         <h2>Sauvegarde</h2>
-        <p class="help">Tes cartes et ta progression sont stockées uniquement sur ce téléphone.
+        <p class="help">Tes cartes et ta progression sont stockées uniquement sur cet appareil.
           Exporte régulièrement un fichier de sauvegarde (OneDrive, Drive, Fichiers…).</p>
         <p class="help" id="backup-info"></p>
         <div class="row">
