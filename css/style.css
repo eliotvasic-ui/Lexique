@@ -156,6 +156,8 @@ code { font-size: 0.9em; background: var(--surface-2); padding: 1px 6px; border-
   font-size: 12px; line-height: 20px; text-align: center;
 }
 
+.badge-alert { background: var(--danger); }
+
 /* ---------- Boutons ---------- */
 .btn {
   display: inline-flex;
@@ -355,6 +357,9 @@ textarea.input { resize: vertical; min-height: 110px; }
 .help { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
 .result { margin: 10px 0 0; font-size: 15px; font-weight: 600; }
 .result:empty { display: none; }
+.result.error { color: var(--danger); }
+.steps { margin: 0 0 12px; padding-left: 22px; font-size: 15px; }
+.steps li { margin-bottom: 6px; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .footnote { text-align: center; color: var(--muted); font-size: 13px; }
 

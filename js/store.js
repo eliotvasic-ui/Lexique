@@ -2,7 +2,15 @@
 // store.js — stockage des cartes dans l'appareil (localStorage)
 // Tout tient dans un seul objet JSON :
 //   { version: 1, settings: {...}, cards: [ {id, word, definition, ...}, ... ] }
+// Champs facultatifs, pour la synchro (absents des données plus anciennes) :
+//   card.edited, settings.edited : date de la dernière modification du texte / du réglage
+//   deleted : { id: date } des cartes supprimées, pour qu'elles ne reviennent pas de l'autre appareil
+//   resetAt : date de la dernière restauration d'une sauvegarde
 // =========================================================
+
+import { merge, normalizeWord, sameData } from './merge.js';
+
+export { normalizeWord };
 
 const KEY = 'lexique.v1';
 const DEFAULT_SETTINGS = {
@@ -20,6 +28,7 @@ function load() {
     if (raw) {
       const saved = JSON.parse(raw);
       return {
+        ...saved,         // garde les champs facultatifs (deleted, resetAt)
         version: 1,
         settings: { ...DEFAULT_SETTINGS, ...saved.settings },
         cards: Array.isArray(saved.cards) ? saved.cards : [],
@@ -55,6 +64,27 @@ window.addEventListener('storage', (event) => {
   onOtherWindow();
 });
 
+// Prévient la synchro qu'une modification faite ICI est à envoyer.
+let onLocal = () => {};
+export function onLocalChange(callback) {
+  onLocal = callback;
+}
+
+// Enregistre une modification faite par l'utilisateur.
+function saveLocal() {
+  save();
+  onLocal();
+}
+
+// Fusionne les données du fichier partagé avec les nôtres. Renvoie true si quelque chose a changé ici.
+export function mergeRemote(remote) {
+  const merged = merge(data, remote);
+  if (sameData(merged, data)) return false;
+  data = merged;
+  save();
+  return true;
+}
+
 // Demande à Safari de ne pas effacer nos données quand il fait du ménage.
 export async function askPersistentStorage() {
   try {
@@ -82,11 +112,6 @@ export function getSettings() {
   return data.settings;
 }
 
-// Mot « normalisé » pour repérer les doublons : sans espaces autour, sans majuscules.
-export function normalizeWord(word) {
-  return word.normalize('NFC').trim().toLowerCase();
-}
-
 // ---------- Écriture ----------
 
 // Ajoute plusieurs cartes d'un coup (une seule écriture, pratique pour l'import).
@@ -102,7 +127,7 @@ export function addCards(list) {
     fsrs: item.fsrs,
   }));
   data.cards.push(...created);
-  save();
+  saveLocal();
   return created;
 }
 
@@ -111,29 +136,36 @@ export function updateCard(id, changes) {
   const card = getCard(id);
   if (!card) return null;
   Object.assign(card, changes);
-  save();
+  // Texte modifié : on retient quand, pour que la version la plus récente gagne à la synchro
+  if ('word' in changes || 'definition' in changes) card.edited = new Date().toISOString();
+  saveLocal();
   return card;
 }
 
 export function deleteCard(id) {
   data.cards = data.cards.filter((c) => c.id !== id);
-  save();
+  data.deleted = { ...data.deleted, [id]: new Date().toISOString() };
+  saveLocal();
 }
 
 export function updateSettings(changes) {
   Object.assign(data.settings, changes);
-  save();
+  if ('newPerDay' in changes) data.settings.edited = new Date().toISOString();
+  saveLocal();
 }
 
 // Remplace toute la base (restauration d'une sauvegarde JSON).
+// resetAt : à la synchro, les autres appareils prendront aussi cette version, sans la fusionner.
 export function replaceAll(newData) {
   data = {
     version: 1,
     settings: { ...DEFAULT_SETTINGS, ...newData.settings },
     // une carte sans identifiant (fichier modifié à la main) en reçoit un
     cards: newData.cards.map((card) => ({ ...card, id: card.id || newId(), introduced: card.introduced || null })),
+    resetAt: new Date().toISOString(),
   };
-  save();
+  if (newData.deleted) data.deleted = newData.deleted;
+  saveLocal();
 }
 
 // Copie complète des données, pour l'export JSON.

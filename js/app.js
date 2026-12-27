@@ -5,6 +5,7 @@
 import * as store from './store.js';
 import * as srs from './srs.js';
 import * as importer from './import.js';
+import * as sync from './sync.js';
 
 // Raccourci pour attraper un élément de la page.
 const $ = (selector) => document.querySelector(selector);
@@ -48,12 +49,13 @@ for (const tab of document.querySelectorAll('.tab')) {
   });
 }
 
-// Des données ont changé dans une autre fenêtre : on redessine, sauf si une définition
-// attend sa note (la carte ne doit pas changer sous les yeux).
-store.onChangeElsewhere(() => {
+// Des données sont arrivées d'une autre fenêtre ou d'un autre appareil : on redessine, sauf si une
+// définition attend sa note (la carte ne doit pas changer sous les yeux).
+function onNewData() {
   if (currentView === 'review' && !$('#ratings').hidden) renderCounters(new Date());
   else refresh();
-});
+}
+store.onChangeElsewhere(onNewData);
 
 // =========================================================
 // Écran Réviser
@@ -314,8 +316,10 @@ $('#search').addEventListener('input', renderCards);
 // Remplit l'écran avec les valeurs actuelles.
 function renderMore() {
   const settings = store.getSettings();
-  $('#new-per-day').value = settings.newPerDay;
+  // Une synchro peut arriver pendant la saisie : on ne touche pas au champ en cours
+  if (document.activeElement !== $('#new-per-day')) $('#new-per-day').value = settings.newPerDay;
   $('#backup-info').textContent = `Dernière sauvegarde : ${describeLastBackup(settings.lastBackup)}.`;
+  renderSync();
 }
 
 function describeLastBackup(iso) {
@@ -327,6 +331,58 @@ function describeLastBackup(iso) {
 }
 
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+
+// ---------- Synchro entre appareils ----------
+
+// Liens qui ouvrent les formulaires GitHub déjà remplis. Un jeton par appareil, chacun à son nom.
+const deviceName = /iPhone|iPad/.test(navigator.userAgent) ? 'Lexique iPhone' : 'Lexique PC';
+$('#link-repo').href = `https://github.com/new?name=${sync.REPO}&visibility=private`;
+$('#link-token').href = 'https://github.com/settings/personal-access-tokens/new?'
+  + new URLSearchParams({ name: deviceName, expires_in: 365, contents: 'write' });
+
+// Affiche l'état de la synchro dans l'onglet Plus, et une pastille si elle attend une action.
+function renderSync() {
+  const { state, message, connected, lastSync } = sync.getStatus();
+  $('#sync-form').hidden = connected;
+  $('#sync-connected').hidden = !connected;
+  $('#sync-badge').hidden = state !== 'error';
+  $('#btn-sync').disabled = state === 'busy';
+  $('#backup-where').textContent = connected ? 'sur cet appareil et dans ton dépôt GitHub privé' : 'uniquement sur cet appareil';
+  $('#sync-info').textContent = state === 'busy' ? 'Synchro en cours…'
+    : `Dernière synchro : ${lastSync ? describeAgo(lastSync) : 'jamais'}.`;
+  if (connected) showSyncResult(message, state === 'error');
+}
+
+function showSyncResult(text, isError = false) {
+  $('#sync-result').textContent = text;
+  $('#sync-result').classList.toggle('error', isError);
+}
+
+function describeAgo(iso) {
+  const ms = Date.now() - new Date(iso).getTime();
+  return ms < 60000 ? 'à l\'instant' : `il y a ${srs.formatDuration(ms)}`;
+}
+
+$('#sync-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('#btn-connect');
+  button.disabled = true;
+  showSyncResult('Connexion…');
+  try {
+    await sync.connect($('#sync-token').value);
+    $('#sync-token').value = '';
+  } catch (err) {
+    showSyncResult(err.message, true);
+  }
+  button.disabled = false;
+});
+
+$('#btn-sync').addEventListener('click', () => sync.syncNow());
+$('#btn-disconnect').addEventListener('click', () => {
+  if (!confirm('Arrêter la synchro sur cet appareil ? Tes cartes restent ici et dans le dépôt GitHub.')) return;
+  sync.disconnect();
+  showSyncResult('Appareil déconnecté.');
+});
 
 // ---------- Import texte (Anki ou liste) ----------
 
@@ -422,7 +478,8 @@ $('#restore-file').addEventListener('change', async (event) => {
     const backup = importer.parseBackup(await file.text());
     const current = store.getCards().length;
     const message = `Remplacer les cartes de cet appareil (${plural(current, 'carte')}) par celles de la `
-      + `sauvegarde (${plural(backup.cards.length, 'carte')}) ? La progression actuelle sera perdue.`;
+      + `sauvegarde (${plural(backup.cards.length, 'carte')}) ? La progression actuelle sera perdue.`
+      + (sync.getStatus().connected ? ' Tes autres appareils synchronisés seront remplacés aussi.' : '');
     if (current > 0 && !confirm(message)) return;
     store.replaceAll(backup);
     result.textContent = `Sauvegarde restaurée : ${plural(backup.cards.length, 'carte')}.`;
@@ -493,3 +550,4 @@ if ('serviceWorker' in navigator) {
 
 store.askPersistentStorage();
 showView('review');
+sync.start({ onStatus: renderSync, onData: onNewData });

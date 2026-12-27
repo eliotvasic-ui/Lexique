@@ -8,7 +8,7 @@
 // =========================================================
 
 // Change ce numéro si tu ajoutes un fichier à la liste ci-dessous.
-const CACHE = 'lexique-v1';
+const CACHE = 'lexique-v2';
 
 // Au-delà de ce délai sans réponse du serveur, on se rabat sur le cache.
 const NETWORK_TIMEOUT_MS = 4000;
@@ -22,6 +22,8 @@ const APP_FILES = [
   './js/store.js',
   './js/srs.js',
   './js/import.js',
+  './js/merge.js',
+  './js/sync.js',
   './vendor/ts-fsrs/index.mjs',
   './manifest.webmanifest',
   './icons/icon.svg',

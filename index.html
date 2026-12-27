@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <!-- viewport-fit=cover : la page occupe tout l'écran, y compris sous l'encoche -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sécurité : la page ne charge que ses propres fichiers et ne parle qu'à elle-même et à GitHub (synchro) -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>Lexique</title>
   <meta name="description" content="Révision de définitions par répétition espacée">
   <meta name="color-scheme" content="light dark">
@@ -98,6 +101,36 @@
         <button class="btn btn-primary btn-block" id="btn-install" type="button">Installer sur cet appareil</button>
       </div>
 
+      <div class="panel" id="sync-panel">
+        <h2>Synchro</h2>
+        <!-- Pas encore connecté -->
+        <form id="sync-form">
+          <p class="help">Retrouve les mêmes cartes et la même progression sur ton iPhone et ton PC,
+            grâce à un dépôt GitHub privé. À faire une fois sur chaque appareil :</p>
+          <ol class="steps">
+            <li>Crée le dépôt privé (une seule fois) :
+              <a id="link-repo" target="_blank" rel="noopener">ouvrir GitHub</a>.</li>
+            <li>Crée un jeton : <a id="link-token" target="_blank" rel="noopener">ouvrir GitHub</a>.
+              Choisis <strong>Only select repositories</strong>, puis <strong>lexique-donnees</strong>.</li>
+            <li>Colle le jeton ici.</li>
+          </ol>
+          <input class="input" id="sync-token" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub"
+                 required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <div class="row">
+            <button class="btn btn-primary" id="btn-connect" type="submit">Connecter</button>
+          </div>
+        </form>
+        <!-- Connecté -->
+        <div id="sync-connected" hidden>
+          <p class="help" id="sync-info"></p>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-sync" type="button">Synchroniser</button>
+            <button class="btn btn-secondary" id="btn-disconnect" type="button">Déconnecter</button>
+          </div>
+        </div>
+        <p class="result" id="sync-result" role="status"></p>
+      </div>
+
       <div class="panel">
         <h2>Importer des cartes</h2>
         <p class="help">Export texte d'Anki (« Notes en texte brut ») ou une carte par ligne :
@@ -114,7 +147,7 @@
 
       <div class="panel">
         <h2>Sauvegarde</h2>
-        <p class="help">Tes cartes et ta progression sont stockées uniquement sur cet appareil.
+        <p class="help">Tes cartes et ta progression sont stockées <span id="backup-where"></span>.
           Exporte régulièrement un fichier de sauvegarde (OneDrive, Drive, Fichiers…).</p>
         <p class="help" id="backup-info"></p>
         <div class="row">
@@ -151,6 +184,7 @@
       <button class="tab" type="button" data-view="more">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
         <span>Plus</span>
+        <span class="badge badge-alert" id="sync-badge" aria-label="Synchro à vérifier" hidden>!</span>
       </button>
     </nav>
   </div>
