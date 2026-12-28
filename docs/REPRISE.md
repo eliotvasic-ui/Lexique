@@ -29,15 +29,13 @@ Réviser mes définitions sur l'iPhone : Anki n'est que sur l'ordinateur, et les
 | Nouvelles cartes | 20 par jour, réglable dans l'onglet Plus |
 | Mise en ligne | GitHub Pages depuis `main` : https://eliotvasic-ui.github.io/Lexique/ (adresse à ne jamais changer, majuscules comprises) |
 
-## Où on en est (27 déc. 2026)
-- ✅ Lots 1 à 3 (V1, animation, version PC) fusionnés, en ligne, installés sur mon iPhone et mon PC.
-- 🔄 Lot 4 : synchro codée, dans la pull request n° 3. Testée avec deux navigateurs et une **fausse** API GitHub : jamais avec le vrai GitHub ni le vrai Safari.
+## Où on en est (28 déc. 2026)
+- ✅ Lots 1 à 4 (V1, animation, version PC, synchro) fusionnés et en ligne.
+- ✅ Synchro connectée sur mon iPhone et mon PC : elle marche en vrai. Les jetons expirent au bout d'un an (fin déc. 2027) : un **!** rouge apparaîtra sur l'onglet Plus.
 - Claude Code ne peut pas fusionner (erreur 403) : c'est à moi de le faire.
 
 ## En attente de moi
-1. Exporter une sauvegarde sur l'iPhone, puis fusionner la pull request n° 3.
-2. Créer le dépôt privé `lexique-donnees`, puis un jeton par appareil (README, « Synchroniser l'iPhone et le PC »). Ne jamais coller un jeton dans une conversation.
-3. Pour le widget : donner un export de mes cartes (iOS 26.4 ou plus).
+Pour le widget : donner un export de mes cartes (Plus → Exporter), avec iOS 26.4 ou plus.
 
 ## Prochaine étape
-Vérifier la synchro en vrai sur les deux appareils, puis lot 5 : widget « un mot à deviner ».
+Lot 5 : widget iPhone « un mot à deviner », dans l'app Claude, hors du dépôt.
