@@ -140,12 +140,21 @@ export function buildBackup(data) {
     exportedAt: new Date().toISOString(),
     settings: data.settings,
     cards: data.cards,
+    deleted: data.deleted,   // facultatifs : JSON.stringify les saute s'ils n'existent pas
+    resetAt: data.resetAt,
   }, null, 2);
 }
 
-// Relit un fichier de sauvegarde et vérifie qu'il est utilisable.
-// Lève une erreur avec un message clair sinon.
+// Relit un fichier de sauvegarde pour le restaurer.
 export function parseBackup(text) {
+  const { exportedAt, ...data } = readBackup(text);
+  // La date de la sauvegarde devient la « dernière sauvegarde » connue
+  return { ...data, settings: { ...data.settings, lastBackup: exportedAt || null } };
+}
+
+// Lit et vérifie un fichier au format sauvegarde (le fichier de la synchro a le même format).
+// Lève une erreur avec un message clair s'il n'est pas utilisable.
+export function readBackup(text) {
   let data;
   try {
     data = JSON.parse(text);
@@ -157,10 +166,12 @@ export function parseBackup(text) {
   }
   const cards = data.cards.filter(isValidCard);
   if (cards.length !== data.cards.length) {
-    throw new Error(`${data.cards.length - cards.length} carte(s) abîmée(s) dans ce fichier : restauration annulée.`);
+    throw new Error(`${data.cards.length - cards.length} carte(s) abîmée(s) dans ce fichier : rien n'a été changé.`);
   }
-  // La date de la sauvegarde devient la « dernière sauvegarde » connue
-  return { settings: { ...data.settings, lastBackup: data.exportedAt || null }, cards };
+  const result = { version: 1, exportedAt: data.exportedAt, settings: { ...data.settings }, cards };
+  if (data.deleted && typeof data.deleted === 'object') result.deleted = data.deleted;
+  if (data.resetAt) result.resetAt = data.resetAt;
+  return result;
 }
 
 // Une carte doit avoir un mot, une définition et un état FSRS lisible.

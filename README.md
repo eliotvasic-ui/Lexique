@@ -2,7 +2,8 @@
 
 Web app de révision de définitions par **répétition espacée** (algorithme FSRS),
 pensée pour l'iPhone, et utilisable sur PC : elle s'installe comme une app, marche hors ligne
-et garde tes cartes **dans l'appareil** (aucun serveur, aucun compte).
+et garde tes cartes **dans l'appareil**. En option, elle les synchronise entre l'iPhone et le PC
+par un dépôt GitHub privé.
 
 ## Fonctionnalités
 
@@ -14,6 +15,7 @@ et garde tes cartes **dans l'appareil** (aucun serveur, aucun compte).
 - 20 nouvelles cartes par jour, réglable dans l'onglet **Plus**
 - Import d'un export texte d'Anki ou d'une liste `mot ; définition`
 - Sauvegarde complète (cartes + progression) en fichier JSON, et restauration
+- Synchro automatique entre appareils (facultative)
 - Hors ligne, mode sombre automatique, carte qui se retourne, animation au défilement (iOS 26 ou plus)
 - Sur PC : grand écran sur 2 colonnes, raccourcis clavier, plusieurs fenêtres en même temps
 
@@ -49,7 +51,7 @@ Le site est servi tel quel depuis la branche `main` (pas de compilation).
 |---|---|---|
 | Cartes ajoutées dans Safari absentes de l'app | iOS donne à l'app installée son propre stockage, séparé de Safari | Installe d'abord, puis ajoute/importe **depuis l'icône** |
 | Supprimer l'icône efface tout | Les données vivent dans l'app installée | **Exporte une sauvegarde** avant de la supprimer |
-| Changer de téléphone | Rien n'est synchronisé | Exporte la sauvegarde, puis **Restaurer…** sur le nouveau |
+| Changer de téléphone | Les cartes vivent dans l'ancien | Connecte la **synchro** sur le nouveau, ou exporte puis **Restaurer…** |
 
 ### Installer l'app sur PC
 
@@ -67,9 +69,37 @@ Le site est servi tel quel depuis la branche `main` (pas de compilation).
 
 | Piège | Pourquoi | Quoi faire |
 |---|---|---|
-| Le PC et l'iPhone n'ont pas les mêmes cartes | Rien n'est synchronisé pour l'instant | Révise sur un seul des deux, ou **Exporter** sur l'un puis **Restaurer…** sur l'autre (ça remplace tout) |
+| Le PC et l'iPhone n'ont pas les mêmes cartes | La synchro n'est pas connectée sur les deux | Voir **Synchroniser l'iPhone et le PC** ci-dessous |
 | Les cartes ont « disparu » sur PC | Edge et Chrome ont chacun leur propre stockage | Garde toujours le même navigateur |
 | Effacer les données de navigation | Ça peut aussi effacer les cartes | **Exporte une sauvegarde** avant |
+
+### Synchroniser l'iPhone et le PC
+
+Les cartes passent par un fichier `lexique.json` dans un dépôt GitHub **privé**. Chaque appareil le lit,
+le fusionne avec ses cartes et le renvoie. Avant la toute première connexion, **exporte une sauvegarde**.
+
+1. **Une seule fois** : crée un dépôt **privé** nommé exactement `lexique-donnees`
+   (lien prérempli dans l'onglet **Plus → Synchro**).
+2. **Sur chaque appareil** : crée un jeton (deuxième lien du panneau) :
+   - **Expiration** : 1 an. À l'expiration, l'app affiche un **!** rouge sur l'onglet Plus ;
+   - **Repository access** : **Only select repositories** → `lexique-donnees` ;
+   - **Permissions** : **Contents** → **Read and write**, rien d'autre ;
+   - **Generate token**, puis copie-le (GitHub ne le montre qu'une fois).
+3. Colle-le dans **Plus → Synchro** → **Connecter**.
+
+Ensuite tout est automatique : à l'ouverture, au retour sur l'app, en la quittant, et au plus toutes les 30 s
+pendant que tu révises.
+
+| Situation | Résultat |
+|---|---|
+| Texte corrigé sur l'un, carte révisée sur l'autre | Les deux sont gardés |
+| Carte supprimée | Supprimée partout |
+| Même liste importée sur les deux | Pas de doublon |
+| Sauvegarde restaurée | Remplace les cartes de **tous** les appareils |
+| Même carte révisée hors ligne sur les deux | Seule la révision la plus récente compte |
+
+⚠️ Le jeton donne accès à tes cartes : ne le colle nulle part ailleurs. Téléphone perdu ? Supprime son jeton sur
+GitHub (**Settings → Developer settings → Personal access tokens → Fine-grained tokens**).
 
 ## 3. Importer tes cartes Anki
 
@@ -120,7 +150,7 @@ la copie gardée dans l'appareil.
    (balaye-la vers le haut dans le sélecteur d'apps) et rouvre-la.
 
 Si tu **ajoutes un nouveau fichier** au site, ajoute-le à la liste `APP_FILES`
-de `sw.js` et change le numéro de `CACHE` (`lexique-v1` → `lexique-v2`).
+de `sw.js` et change le numéro de `CACHE` (`lexique-v2` → `lexique-v3`).
 
 Tes cartes ne sont jamais touchées par une mise à jour : elles sont dans le
 stockage de l'appareil, pas dans les fichiers du site.
@@ -137,6 +167,9 @@ stockage de l'appareil, pas dans les fichiers du site.
 | `js/store.js` | Lecture/écriture des cartes dans le stockage de l'appareil, et mise à jour entre deux fenêtres |
 | `js/srs.js` | Planification FSRS : noter, cartes du jour, quota de nouvelles |
 | `js/import.js` | Lecture des exports Anki, des listes et des sauvegardes JSON |
+| `js/merge.js` | Fusion des cartes de deux appareils (sans réseau ni écran) |
+| `js/sync.js` | Synchro : dialogue avec GitHub, jeton, moment des envois |
+| `tests/merge.test.mjs` | Tests de la fusion |
 | `sw.js` | Service worker : fonctionnement hors ligne |
 | `manifest.webmanifest` | Nom, couleurs et icônes pour l'écran d'accueil |
 | `icons/` | Icône (SVG source + PNG) |
@@ -153,6 +186,8 @@ python3 -m http.server 8000
 
 puis ouvrir `http://localhost:8000/`. Raccourcis clavier : **Espace** pour
 retourner la carte, **1 à 4** pour noter.
+
+Tests de la fusion : `node --test tests/merge.test.mjs`
 
 ## Crédits
 
