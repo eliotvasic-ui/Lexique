@@ -35,6 +35,8 @@ Réviser mes définitions sur l'iPhone : Anki n'est que sur l'ordinateur, et les
 - Claude Code ne peut pas fusionner (erreur 403) : c'est à moi de le faire.
 
 ## En attente de moi
+Fusionner la pull request de la nouvelle icône PC.
+
 Pour le widget : donner un export de mes cartes (Plus → Exporter), avec iOS 26.4 ou plus.
 
 ## Prochaine étape

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône pour PC : lisible dès 16 px. Coins transparents, dessin qui remplit l'image, aucun trait fin. -->
+  <defs><linearGradient id="fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs>
+  <!-- Carte de derrière, inclinée -->
+  <rect x="96" y="56" width="320" height="400" rx="64" fill="#a5b4fc" transform="rotate(-14 256 256)"/>
+  <!-- Carte de devant, avec le L de Lexique -->
+  <rect x="96" y="56" width="320" height="400" rx="64" fill="url(#fond)"/>
+  <path d="M202 156v200h112" fill="none" stroke="#ffffff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

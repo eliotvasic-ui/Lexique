@@ -150,7 +150,7 @@ la copie gardée dans l'appareil.
    (balaye-la vers le haut dans le sélecteur d'apps) et rouvre-la.
 
 Si tu **ajoutes un nouveau fichier** au site, ajoute-le à la liste `APP_FILES`
-de `sw.js` et change le numéro de `CACHE` (`lexique-v2` → `lexique-v3`).
+de `sw.js` et change le numéro de `CACHE` (`lexique-v3` → `lexique-v4`).
 
 Tes cartes ne sont jamais touchées par une mise à jour : elles sont dans le
 stockage de l'appareil, pas dans les fichiers du site.
@@ -172,7 +172,7 @@ stockage de l'appareil, pas dans les fichiers du site.
 | `tests/merge.test.mjs` | Tests de la fusion |
 | `sw.js` | Service worker : fonctionnement hors ligne |
 | `manifest.webmanifest` | Nom, couleurs et icônes pour l'écran d'accueil |
-| `icons/` | Icône (SVG source + PNG) |
+| `icons/` | Icônes (SVG source + PNG) : `icon-pc` pour le PC et l'onglet, `icon` et `apple-touch-icon` pour le téléphone |
 | `vendor/ts-fsrs/` | Librairie [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) 5.4.2 copiée (licence MIT) |
 
 ### Tester sur ordinateur
