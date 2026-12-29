@@ -8,7 +8,7 @@
 // =========================================================
 
 // Change ce numéro si tu ajoutes un fichier à la liste ci-dessous.
-const CACHE = 'lexique-v2';
+const CACHE = 'lexique-v3';
 
 // Au-delà de ce délai sans réponse du serveur, on se rabat sur le cache.
 const NETWORK_TIMEOUT_MS = 4000;
@@ -28,7 +28,9 @@ const APP_FILES = [
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
-  './icons/icon-192.png',
+  './icons/icon-pc.svg',
+  './icons/icon-pc-192.png',
+  './icons/icon-pc-512.png',
   './icons/icon-512.png',
 ];
 
