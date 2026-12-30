@@ -117,7 +117,7 @@ Dans Lexique : onglet **Plus** → **Fichier…** → choisis le fichier.
 - 1ʳᵉ colonne utile = **mot**, 2ᵉ = **définition**.
 - L'export texte d'Anki **ne contient pas ta progression** : les cartes arrivent
   comme nouvelles (20 par jour par défaut).
-- Un mot déjà présent est ignoré, et un bilan s'affiche après l'import.
+- Un mot déjà présent avec la même définition est ignoré, et un bilan s'affiche après l'import.
 
 Tu peux aussi **coller** une liste dans la zone de texte, une carte par ligne :
 
@@ -125,6 +125,11 @@ Tu peux aussi **coller** une liste dans la zone de texte, une carte par ligne :
 Grafcet ; outil graphique de description d'un automatisme séquentiel
 Réceptivité ; condition logique associée à une transition
 ```
+
+**Formules** : écris-les entre `$…$`, en LaTeX comme dans Obsidian. Exemples : `$\frac{a}{b}$` (fraction),
+`$\sqrt{LC}$` (racine), `$\omega_0$` (indice), `$x^2$` (puissance). Un aperçu s'affiche pendant la frappe.
+
+**Corriger une liste** : réimporte-la. Pour un mot déjà présent avec une autre définition, l'app propose de la remplacer.
 
 Seul le **premier** `;` sépare le mot de la définition : la définition peut en contenir d'autres.
 
@@ -150,7 +155,7 @@ la copie gardée dans l'appareil.
    (balaye-la vers le haut dans le sélecteur d'apps) et rouvre-la.
 
 Si tu **ajoutes un nouveau fichier** au site, ajoute-le à la liste `APP_FILES`
-de `sw.js` et change le numéro de `CACHE` (`lexique-v3` → `lexique-v4`).
+de `sw.js` et change le numéro de `CACHE` (`lexique-v4` → `lexique-v5`).
 
 Tes cartes ne sont jamais touchées par une mise à jour : elles sont dans le
 stockage de l'appareil, pas dans les fichiers du site.
@@ -167,6 +172,7 @@ stockage de l'appareil, pas dans les fichiers du site.
 | `js/store.js` | Lecture/écriture des cartes dans le stockage de l'appareil, et mise à jour entre deux fenêtres |
 | `js/srs.js` | Planification FSRS : noter, cartes du jour, quota de nouvelles |
 | `js/import.js` | Lecture des exports Anki, des listes et des sauvegardes JSON |
+| `js/math.js` | Affichage des formules `$…$` |
 | `js/merge.js` | Fusion des cartes de deux appareils (sans réseau ni écran) |
 | `js/sync.js` | Synchro : dialogue avec GitHub, jeton, moment des envois |
 | `tests/merge.test.mjs` | Tests de la fusion |
@@ -174,6 +180,7 @@ stockage de l'appareil, pas dans les fichiers du site.
 | `manifest.webmanifest` | Nom, couleurs et icônes pour l'écran d'accueil |
 | `icons/` | Icônes (SVG source + PNG) : `icon-pc` pour le PC et l'onglet, `icon` et `apple-touch-icon` pour le téléphone |
 | `vendor/ts-fsrs/` | Librairie [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) 5.4.2 copiée (licence MIT) |
+| `vendor/katex/` | Librairie [KaTeX](https://katex.org) 0.19.6 copiée (licence MIT) |
 
 ### Tester sur ordinateur
 
