@@ -4,6 +4,7 @@
 //   { version: 1, settings: {...}, cards: [ {id, word, definition, ...}, ... ] }
 // Champs facultatifs, pour la synchro (absents des données plus anciennes) :
 //   card.edited, settings.edited : date de la dernière modification du texte / du réglage
+//   card.wordImage, card.definitionImage : nom d'une image (les images elles-mêmes : images.js)
 //   deleted : { id: date } des cartes supprimées, pour qu'elles ne reviennent pas de l'autre appareil
 //   resetAt : date de la dernière restauration d'une sauvegarde
 // =========================================================
@@ -115,13 +116,15 @@ export function getSettings() {
 // ---------- Écriture ----------
 
 // Ajoute plusieurs cartes d'un coup (une seule écriture, pratique pour l'import).
-// Chaque élément : { word, definition, fsrs } où fsrs est l'état de planification initial.
+// Chaque élément : { word, definition, fsrs, et parfois wordImage, definitionImage } où fsrs est l'état de planification initial.
 export function addCards(list) {
   const now = new Date().toISOString();
   const created = list.map((item) => ({
     id: newId(),
     word: item.word.trim(),
     definition: item.definition.trim(),
+    wordImage: item.wordImage,          // undefined = pas d'image : le champ n'est pas enregistré
+    definitionImage: item.definitionImage,
     created: now,
     introduced: null,   // date de la toute première révision (null = jamais vue)
     fsrs: item.fsrs,

@@ -282,6 +282,18 @@ math { font-family: "STIX Two Math", "Cambria Math", math; }
   text-align: center; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 
+/* Images des cartes : entières, sur fond blanc */
+.face-image {
+  max-width: 100%; min-height: 0; max-height: 75%;
+  margin-top: 14px; border-radius: 10px;
+  object-fit: contain; flex: 0 1 auto;
+  color: var(--muted); font-size: 15px;   /* pour le texte affiché si l'image manque */
+}
+.face-definition:empty { display: none; }
+.image-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; }
+.btn-small { min-height: 40px; margin: 0; padding: 8px 14px; font-size: 15px; }
+.thumb { width: 56px; height: 44px; border-radius: 10px; object-fit: contain; background: #fff; }
+
 .actions, .ratings { flex: none; }
 
 /* Les 4 boutons de note, côte à côte */
