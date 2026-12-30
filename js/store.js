@@ -142,6 +142,13 @@ export function updateCard(id, changes) {
   return card;
 }
 
+// Change la définition de plusieurs cartes d'un coup (réimport d'une liste corrigée).
+export function updateDefinitions(list) {
+  const now = new Date().toISOString();
+  for (const { id, definition } of list) Object.assign(getCard(id), { definition, edited: now });
+  saveLocal();
+}
+
 export function deleteCard(id) {
   data.cards = data.cards.filter((c) => c.id !== id);
   data.deleted = { ...data.deleted, [id]: new Date().toISOString() };

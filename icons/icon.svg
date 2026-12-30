@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Icône de Lexique : deux cartes sur fond indigo.
+  <!-- Icône de Lexique : deux cartes sur fond presque noir.
+       En mode transparent, iOS semble rendre les zones sombres transparentes et garder les claires.
        Le dessin reste dans le cercle central (80 %) pour l'icône « maskable ». -->
   <defs>
     <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6366f1"/>
-      <stop offset="1" stop-color="#4338ca"/>
+      <stop offset="0" stop-color="#1a1838"/>
+      <stop offset="1" stop-color="#07060f"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#fond)"/>

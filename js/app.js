@@ -6,6 +6,7 @@ import * as store from './store.js';
 import * as srs from './srs.js';
 import * as importer from './import.js';
 import * as sync from './sync.js';
+import { hasMath, setText } from './math.js';
 
 // Raccourci pour attraper un élément de la page.
 const $ = (selector) => document.querySelector(selector);
@@ -104,9 +105,9 @@ function showCard(card) {
   flipped = false;
   flashcard.classList.add('no-anim');
   flashcard.classList.remove('flipped');
-  $('#card-word').textContent = card.word;
-  $('#card-word-back').textContent = card.word;
-  $('#card-definition').textContent = card.definition;
+  setText($('#card-word'), card.word);
+  setText($('#card-word-back'), card.word);
+  setText($('#card-definition'), card.definition);
   void flashcard.offsetWidth;            // force le navigateur à appliquer le changement tout de suite
   flashcard.classList.remove('no-anim');
 
@@ -232,7 +233,7 @@ function renderCards() {
   empty.textContent = cards.length ? 'Aucune carte ne correspond à ta recherche.' : 'Pas encore de carte.';
 }
 
-// Une ligne de la liste. On passe par textContent (jamais innerHTML) :
+// Une ligne de la liste. On passe par setText (jamais innerHTML) :
 // un texte importé ne peut donc pas injecter de code dans la page.
 function cardItem(card, now) {
   const li = document.createElement('li');
@@ -244,7 +245,7 @@ function cardItem(card, now) {
   top.className = 'card-item-top';
   const word = document.createElement('span');
   word.className = 'card-item-word';
-  word.textContent = card.word;
+  setText(word, card.word);
   const due = document.createElement('span');
   due.className = 'card-item-due';
   due.textContent = srs.describeDue(card, now);
@@ -252,7 +253,7 @@ function cardItem(card, now) {
 
   const def = document.createElement('span');
   def.className = 'card-item-def';
-  def.textContent = card.definition.split('\n')[0];
+  setText(def, card.definition.split('\n')[0]);
 
   button.append(top, def);
   button.addEventListener('click', () => openEditor(card));
@@ -272,10 +273,19 @@ function openEditor(card = null) {
   $('#field-definition').value = card ? card.definition : '';
   $('#field-progress').textContent = card ? srs.describeProgress(card) : '';
   $('#btn-delete').hidden = !card;
+  renderPreview();
   dialog.showModal();
   // Nouvelle carte : on ouvre directement le clavier sur le champ « Mot »
   if (!card) $('#field-word').focus();
 }
+
+// Aperçu pendant la frappe, seulement s'il y a une formule entre $…$
+function renderPreview() {
+  const text = $('#field-definition').value;
+  $('#field-preview').hidden = !hasMath(text);
+  setText($('#field-preview'), text);
+}
+$('#field-definition').addEventListener('input', renderPreview);
 
 $('#card-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -398,18 +408,40 @@ function importText(text) {
   }
 
   // Doublons : déjà dans l'appareil, ou en double dans le fichier lui-même
-  const known = new Set(store.getCards().map((c) => store.normalizeWord(c.word)));
+  const known = new Set();
+  const byWord = new Map();
+  for (const card of store.getCards()) {
+    const key = store.normalizeWord(card.word);
+    known.add(key);
+    byWord.set(key, [...(byWord.get(key) || []), card]);
+  }
   const fresh = [];
+  const changed = [];     // mot déjà présent, mais avec une autre définition
   for (const entry of entries) {
     const key = store.normalizeWord(entry.word);
-    if (known.has(key)) continue;
+    if (known.has(key)) {
+      const twins = byWord.get(key) || [];
+      // Plusieurs cartes pour ce mot : on ne sait pas laquelle corriger, on n'y touche pas
+      if (twins.length === 1 && twins[0].definition !== entry.definition) {
+        changed.push({ id: twins[0].id, definition: entry.definition });
+        byWord.delete(key);
+      }
+      continue;
+    }
     known.add(key);
     fresh.push({ ...entry, fsrs: srs.newSchedule() });
   }
   store.addCards(fresh);
 
-  const duplicates = entries.length - fresh.length;
+  // Réimporter une liste corrigée met à jour les définitions, sans toucher à la progression
+  const question = `${plural(changed.length, 'carte')} déjà là avec une autre définition. `
+    + 'Prendre celle du fichier ? Ta progression est gardée.';
+  const updated = changed.length && confirm(question) ? changed.length : 0;
+  if (updated) store.updateDefinitions(changed);
+
+  const duplicates = entries.length - fresh.length - updated;
   const parts = [`${plural(fresh.length, 'carte')} ajoutée${fresh.length > 1 ? 's' : ''}`];
+  if (updated) parts.push(`${plural(updated, 'carte')} mise${updated > 1 ? 's' : ''} à jour`);
   if (duplicates) parts.push(`${plural(duplicates, 'doublon')} ignoré${duplicates > 1 ? 's' : ''}`);
   if (skipped) parts.push(`${plural(skipped, 'ligne')} illisible${skipped > 1 ? 's' : ''}`);
   return `${parts.join(' · ')}.`;

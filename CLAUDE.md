@@ -8,9 +8,9 @@ PWA de révision de définitions en répétition espacée (FSRS), pour iPhone. H
 
 ## Pièges
 - Les cartes vivent dans le `localStorage` du téléphone (clé `lexique.v1`, voir `js/store.js`) : ne change jamais leur format sans migration, sinon elles sont perdues. Les sauvegardes JSON déjà exportées doivent rester lisibles.
-- Nouveau fichier dans le site : ajoute-le à `APP_FILES` dans `sw.js` et change le numéro de `CACHE` (`lexique-v3` → `lexique-v4`).
+- Nouveau fichier dans le site : ajoute-le à `APP_FILES` dans `sw.js` et change le numéro de `CACHE` (`lexique-v4` → `lexique-v5`).
 - Synchro (`js/sync.js`, `js/merge.js`) : le jeton GitHub reste sous la clé `lexique.sync`, jamais dans les cartes, les exports ou le dépôt. Un nouveau champ de carte doit aussi être prévu dans `merge.js`.
-- `vendor/ts-fsrs/` est une copie de la librairie (licence MIT) : ne pas la modifier.
+- `vendor/ts-fsrs/` et `vendor/katex/` sont des copies de librairies (licence MIT) : ne pas les modifier.
 - L'adresse du site ne doit pas changer (majuscules comprises) : l'app installée et ses données y sont liées.
 
 ## Reprise

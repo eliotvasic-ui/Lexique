@@ -270,6 +270,18 @@ textarea.input { resize: vertical; min-height: 110px; }
   overflow-wrap: anywhere;
 }
 
+/* Formules : sur la carte, fractions en grande taille ; trop large, on la fait glisser du doigt */
+.formula { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+math { font-family: "STIX Two Math", "Cambria Math", math; }
+.face math, .preview math { math-style: normal; }
+.face-definition .formula, .preview .formula { padding: 6px 1px; }
+.card-item .formula { overflow: visible; font-size: 0.92em; line-height: 1; }
+.preview {
+  margin: 0 0 10px; padding: 12px;
+  border-radius: 12px; background: var(--surface-2);
+  text-align: center; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
 .actions, .ratings { flex: none; }
 
 /* Les 4 boutons de note, côte à côte */
@@ -339,7 +351,7 @@ textarea.input { resize: vertical; min-height: 110px; }
 .card-item-due { flex: none; font-size: 13px; color: var(--muted); }
 .card-item-def {
   display: block;
-  margin-top: 2px;
+  margin-top: -2px; padding: 4px 0;   /* de la place pour les fractions, sans déplacer le texte */
   color: var(--muted);
   font-size: 15px;
   white-space: nowrap;
