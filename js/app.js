@@ -6,6 +6,7 @@ import * as store from './store.js';
 import * as srs from './srs.js';
 import * as importer from './import.js';
 import * as sync from './sync.js';
+import * as images from './images.js';
 import { hasMath, setText } from './math.js';
 
 // Raccourci pour attraper un élément de la page.
@@ -53,8 +54,10 @@ for (const tab of document.querySelectorAll('.tab')) {
 // Des données sont arrivées d'une autre fenêtre ou d'un autre appareil : on redessine, sauf si une
 // définition attend sa note (la carte ne doit pas changer sous les yeux).
 function onNewData() {
-  if (currentView === 'review' && !$('#ratings').hidden) renderCounters(new Date());
-  else refresh();
+  if (currentView === 'review' && !$('#ratings').hidden) {
+    renderCounters(new Date());
+    showImages(current);        // une image attendue vient peut-être d'arriver
+  } else refresh();
 }
 store.onChangeElsewhere(onNewData);
 
@@ -108,6 +111,7 @@ function showCard(card) {
   setText($('#card-word'), card.word);
   setText($('#card-word-back'), card.word);
   setText($('#card-definition'), card.definition);
+  showImages(card);
   void flashcard.offsetWidth;            // force le navigateur à appliquer le changement tout de suite
   flashcard.classList.remove('no-anim');
 
@@ -116,6 +120,11 @@ function showCard(card) {
   void flashcard.offsetWidth;
   flashcard.classList.add('enter');
   flashcard.setAttribute('aria-label', `Mot : ${card.word}. Touche pour voir la définition.`);
+}
+
+function showImages(card) {
+  images.show($('#card-word-image'), card.wordImage);
+  images.show($('#card-definition-image'), card.definitionImage);
 }
 
 // Retourne la carte : mot -> définition (et inversement si on retouche).
@@ -253,7 +262,7 @@ function cardItem(card, now) {
 
   const def = document.createElement('span');
   def.className = 'card-item-def';
-  setText(def, card.definition.split('\n')[0]);
+  setText(def, (images.imagesOf(card).length ? '🖼 ' : '') + card.definition.split('\n')[0]);
 
   button.append(top, def);
   button.addEventListener('click', () => openEditor(card));
@@ -264,6 +273,7 @@ function cardItem(card, now) {
 // ---------- Fenêtre d'ajout / modification ----------
 
 const dialog = $('#card-dialog');
+let editingImages = {};  // noms des images choisies : { word, definition }
 let editingId = null;   // null = nouvelle carte, sinon id de la carte modifiée
 
 function openEditor(card = null) {
@@ -274,9 +284,53 @@ function openEditor(card = null) {
   $('#field-progress').textContent = card ? srs.describeProgress(card) : '';
   $('#btn-delete').hidden = !card;
   renderPreview();
+  editingImages = card ? { word: card.wordImage, definition: card.definitionImage } : {};
+  $('#image-error').textContent = '';
+  renderEditingImages();
   dialog.showModal();
   // Nouvelle carte : on ouvre directement le clavier sur le champ « Mot »
   if (!card) $('#field-word').focus();
+}
+
+// Miniature et bouton « Retirer » de chaque côté de la carte
+function renderEditingImages() {
+  for (const side of ['word', 'definition']) {
+    images.show($(`#${side}-thumb`), editingImages[side]);
+    $(`#${side}-remove`).hidden = !editingImages[side];
+  }
+  // Une image suffit comme définition
+  $('#field-definition').required = !editingImages.definition;
+}
+
+async function pickImage(side, file) {
+  $('#image-error').textContent = '';
+  const target = editingImages;       // si on change de carte pendant la préparation, l'image ne va pas sur la mauvaise
+  try {
+    target[side] = await images.add(file);
+    if (target === editingImages) renderEditingImages();
+  } catch (err) {
+    console.warn('Image refusée', err);
+    $('#image-error').textContent = 'Cette image n\'a pas pu être ajoutée (format illisible ou appareil plein).';
+  }
+}
+
+for (const side of ['word', 'definition']) {
+  $(`#${side}-file`).addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) pickImage(side, file);
+    event.target.value = '';
+  });
+  $(`#${side}-remove`).addEventListener('click', () => {
+    editingImages[side] = undefined;
+    renderEditingImages();
+  });
+  // Sur PC : Ctrl+V d'une capture d'écran directement dans le champ
+  $(`#field-${side}`).addEventListener('paste', (event) => {
+    const file = [...event.clipboardData.files].find((f) => f.type.startsWith('image/'));
+    if (!file || event.clipboardData.getData('text')) return;   // du texte copié reste du texte
+    event.preventDefault();
+    pickImage(side, file);
+  });
 }
 
 // Aperçu pendant la frappe, seulement s'il y a une formule entre $…$
@@ -291,17 +345,18 @@ $('#card-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const word = $('#field-word').value.trim();
   const definition = $('#field-definition').value.trim();
-  if (!word || !definition) return;
+  if (!word || (!definition && !editingImages.definition)) return;
 
   // Même mot déjà présent ? On demande avant de créer un doublon.
   const twin = store.getCards().find((c) => c.id !== editingId
     && store.normalizeWord(c.word) === store.normalizeWord(word));
   if (twin && !confirm(`« ${twin.word} » existe déjà. Enregistrer quand même ?`)) return;
 
+  const content = { word, definition, wordImage: editingImages.word, definitionImage: editingImages.definition };
   // Carte existante : la progression est gardée. Si elle vient d'être supprimée dans une autre
   // fenêtre, on la recrée plutôt que de perdre le texte tapé.
-  if (editingId && store.getCard(editingId)) store.updateCard(editingId, { word, definition });
-  else store.addCards([{ word, definition, fsrs: srs.newSchedule() }]);
+  if (editingId && store.getCard(editingId)) store.updateCard(editingId, content);
+  else store.addCards([{ ...content, fsrs: srs.newSchedule() }]);
   dialog.close();
   refresh();
 });
@@ -468,7 +523,13 @@ $('#import-file').addEventListener('change', async (event) => {
 // ---------- Sauvegarde JSON ----------
 
 $('#btn-export').addEventListener('click', async () => {
-  const json = importer.buildBackup(store.exportData());
+  // Les images sont mises dans le fichier : la sauvegarde se suffit à elle-même
+  const pictures = {};
+  for (const name of store.getCards().flatMap(images.imagesOf)) {
+    const bytes = await images.read(name);
+    if (bytes) pictures[name] = images.toBase64(bytes);
+  }
+  const json = importer.buildBackup(store.exportData(), Object.keys(pictures).length ? pictures : undefined);
   const date = new Date().toISOString().slice(0, 10);
   const file = new File([json], `lexique-${date}.json`, { type: 'application/json' });
 
@@ -513,6 +574,9 @@ $('#restore-file').addEventListener('change', async (event) => {
       + `sauvegarde (${plural(backup.cards.length, 'carte')}) ? La progression actuelle sera perdue.`
       + (sync.getStatus().connected ? ' Tes autres appareils synchronisés seront remplacés aussi.' : '');
     if (current > 0 && !confirm(message)) return;
+    for (const [name, text] of Object.entries(backup.images || {})) {
+      if (images.IMAGE_NAME.test(name)) await images.write(name, images.fromBase64(text));
+    }
     store.replaceAll(backup);
     result.textContent = `Sauvegarde restaurée : ${plural(backup.cards.length, 'carte')}.`;
     refresh();

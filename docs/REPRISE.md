@@ -34,11 +34,13 @@ Réviser mes définitions sur l'iPhone : Anki n'est que sur l'ordinateur, et les
 - ✅ Synchro connectée sur mon iPhone et mon PC : elle marche en vrai. Les jetons expirent au bout d'un an (fin déc. 2027) : un **!** rouge apparaîtra sur l'onglet Plus.
 - Claude Code ne peut pas fusionner (erreur 403) : c'est à moi de le faire.
 
-- 🔄 Vraies fractions et racines (formules LaTeX entre $…$, KaTeX) : dans la pull request n° 5, avec une icône iPhone à fond sombre pour le mode transparent (à vérifier sur mon iPhone).
+- ✅ Fractions et racines (LaTeX entre $…$) et icône iPhone à fond sombre : fusionnées le 30 déc. (n° 5). La publication GitHub Pages est restée longtemps en file d'attente : vérifier que `sw.js` en ligne a changé de numéro de `CACHE`.
+- 🔄 Images des deux côtés des cartes : pull request n° 6. Testées dans Chromium et avec un faux GitHub seulement.
 
 ## En attente de moi
-1. Fusionner la pull request n° 5, puis importer `equations-geii.txt` (équations des séances 1 à 3).
-2. Pour le widget : donner un export de mes cartes (Plus → Exporter), avec iOS 26.4 ou plus.
+1. Fusionner la n° 6.
+2. Une fois le site publié : réinstaller l'icône iPhone (connecter la nouvelle app avant de supprimer l'ancienne), importer `equations-geii.txt`.
+3. Pour le widget : donner un export de mes cartes (Plus → Exporter), avec iOS 26.4 ou plus.
 
 ## Prochaine étape
-Images dans les cartes (stockage et synchro à prévoir), puis lot 5 : widget iPhone « un mot à deviner ».
+Lot 5 : widget iPhone « un mot à deviner », dans l'app Claude, hors du dépôt.

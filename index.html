@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Sécurité : la page ne charge que ses propres fichiers et ne parle qu'à elle-même et à GitHub (synchro) -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+        content="default-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>Lexique</title>
   <meta name="description" content="Révision de définitions par répétition espacée">
   <meta name="color-scheme" content="light dark">
@@ -41,11 +41,13 @@
           <div class="flashcard-inner">
             <div class="face face-front">
               <p class="face-word" id="card-word"></p>
+              <img class="face-image" id="card-word-image" alt="" hidden>
               <p class="face-hint">Retourne la carte pour voir la définition</p>
             </div>
             <div class="face face-back">
               <p class="face-word face-word-small" id="card-word-back"></p>
               <p class="face-definition" id="card-definition"></p>
+              <img class="face-image" id="card-definition-image" alt="" hidden>
             </div>
           </div>
         </div>
@@ -199,10 +201,23 @@
         <input class="input" id="field-word" name="word" type="text" required
                autocomplete="off" autocapitalize="none">
       </label>
+      <div class="image-row">
+        <label class="btn btn-secondary btn-small" for="word-file" aria-label="Ajouter une image côté mot">+ Image</label>
+        <input class="visually-hidden" id="word-file" type="file" accept="image/*">
+        <img class="thumb" id="word-thumb" alt="" hidden>
+        <button class="btn btn-danger btn-small" id="word-remove" type="button" hidden>Retirer</button>
+      </div>
       <label class="field">
         <span>Définition</span>
         <textarea class="input" id="field-definition" name="definition" rows="5" required></textarea>
       </label>
+      <div class="image-row">
+        <label class="btn btn-secondary btn-small" for="definition-file" aria-label="Ajouter une image côté définition">+ Image</label>
+        <input class="visually-hidden" id="definition-file" type="file" accept="image/*">
+        <img class="thumb" id="definition-thumb" alt="" hidden>
+        <button class="btn btn-danger btn-small" id="definition-remove" type="button" hidden>Retirer</button>
+      </div>
+      <p class="result error" id="image-error" role="alert"></p>
       <p class="preview" id="field-preview" aria-label="Aperçu" hidden></p>
       <p class="help">Formule : <code>$\frac{a}{b}$</code> <code>$\sqrt{x}$</code> <code>$\omega_0$</code></p>
       <p class="help" id="field-progress"></p>

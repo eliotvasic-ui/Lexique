@@ -47,6 +47,8 @@ function mergeCard(local, remote) {
     ...remote,
     word: text.word,
     definition: text.definition,
+    wordImage: text.wordImage,              // les images suivent le texte (undefined = pas d'image)
+    definitionImage: text.definitionImage,
     introduced: oldest(local.introduced, remote.introduced),
     fsrs: progress.fsrs,
   };
@@ -70,7 +72,8 @@ function mergeSettings(local, remote) {
 // on garde la carte la plus révisée. Les autres ne sont pas notées dans « deleted » : si chaque appareil
 // gardait un exemplaire différent, chacun effacerait celui de l'autre et la carte disparaîtrait.
 function removeTwins(cards) {
-  const key = (card) => JSON.stringify([normalizeWord(card.word), card.definition.trim()]);
+  const key = (card) => JSON.stringify([normalizeWord(card.word), card.definition.trim(),
+    card.wordImage, card.definitionImage]);
   const best = new Map();
   for (const card of cards) {
     const rival = best.get(key(card));

@@ -5,6 +5,8 @@
 //   2. une liste simple, une carte par ligne : mot ; définition
 // =========================================================
 
+import { IMAGE_NAME, imagesOf } from './images.js';
+
 // Noms de séparateurs qu'Anki écrit dans l'en-tête « #separator:… »
 const SEPARATORS = { tab: '\t', comma: ',', semicolon: ';', space: ' ', pipe: '|', colon: ':' };
 
@@ -133,7 +135,8 @@ function htmlToText(html) {
 // ---------- Sauvegarde JSON ----------
 
 // Fabrique le contenu du fichier de sauvegarde (cartes + progression + réglages).
-export function buildBackup(data) {
+// images : { nom: base64 }, seulement pour l'export (la synchro envoie les images à part).
+export function buildBackup(data, images) {
   return JSON.stringify({
     app: 'lexique',
     version: 1,
@@ -142,6 +145,7 @@ export function buildBackup(data) {
     cards: data.cards,
     deleted: data.deleted,   // facultatifs : JSON.stringify les saute s'ils n'existent pas
     resetAt: data.resetAt,
+    images,
   }, null, 2);
 }
 
@@ -170,6 +174,7 @@ export function readBackup(text) {
   }
   const result = { version: 1, exportedAt: data.exportedAt, settings: { ...data.settings }, cards };
   if (data.deleted && typeof data.deleted === 'object') result.deleted = data.deleted;
+  if (data.images && typeof data.images === 'object') result.images = data.images;
   if (data.resetAt) result.resetAt = data.resetAt;
   return result;
 }
@@ -180,6 +185,7 @@ function isValidCard(card) {
   const f = card.fsrs;
   return typeof card.word === 'string' && card.word.trim() !== ''
     && typeof card.definition === 'string'
+    && imagesOf(card).every((name) => IMAGE_NAME.test(name))
     && f && !Number.isNaN(new Date(f.due).getTime())
     && [0, 1, 2, 3].includes(f.state)
     && ['stability', 'difficulty', 'reps', 'lapses'].every((key) => typeof f[key] === 'number');

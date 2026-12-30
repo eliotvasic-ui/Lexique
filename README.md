@@ -126,6 +126,10 @@ Grafcet ; outil graphique de description d'un automatisme séquentiel
 Réceptivité ; condition logique associée à une transition
 ```
 
+**Images** : dans la fenêtre d'une carte, **+ Image** côté mot ou côté définition (photo, capture, schéma).
+Sur PC, tu peux aussi coller une capture avec Ctrl+V dans le champ. L'app les réduit à 1 200 px, les synchronise
+et les met dans la sauvegarde. Une image retirée d'une carte reste dans le dossier `images/` du dépôt privé.
+
 **Formules** : écris-les entre `$…$`, en LaTeX comme dans Obsidian. Exemples : `$\frac{a}{b}$` (fraction),
 `$\sqrt{LC}$` (racine), `$\omega_0$` (indice), `$x^2$` (puissance). Un aperçu s'affiche pendant la frappe.
 
@@ -155,7 +159,7 @@ la copie gardée dans l'appareil.
    (balaye-la vers le haut dans le sélecteur d'apps) et rouvre-la.
 
 Si tu **ajoutes un nouveau fichier** au site, ajoute-le à la liste `APP_FILES`
-de `sw.js` et change le numéro de `CACHE` (`lexique-v4` → `lexique-v5`).
+de `sw.js` et change le numéro de `CACHE` (`lexique-v5` → `lexique-v6`).
 
 Tes cartes ne sont jamais touchées par une mise à jour : elles sont dans le
 stockage de l'appareil, pas dans les fichiers du site.
@@ -172,6 +176,7 @@ stockage de l'appareil, pas dans les fichiers du site.
 | `js/store.js` | Lecture/écriture des cartes dans le stockage de l'appareil, et mise à jour entre deux fenêtres |
 | `js/srs.js` | Planification FSRS : noter, cartes du jour, quota de nouvelles |
 | `js/import.js` | Lecture des exports Anki, des listes et des sauvegardes JSON |
+| `js/images.js` | Images des cartes : réduction, stockage (IndexedDB), affichage |
 | `js/math.js` | Affichage des formules `$…$` |
 | `js/merge.js` | Fusion des cartes de deux appareils (sans réseau ni écran) |
 | `js/sync.js` | Synchro : dialogue avec GitHub, jeton, moment des envois |

@@ -40,6 +40,22 @@ test('texte modifié d\'un seul côté : une carte sans date de modification com
   assert.equal(merge(recent, v1).cards[0].definition, 'récente');
 });
 
+test('images : elles suivent le texte le plus récent, ajout comme retrait', () => {
+  const without = base([card('a', { edited: day(3) })]);
+  const added = base([card('a', { edited: day(5), definitionImage: 'i.jpg' })]);
+  const removed = base([card('a', { edited: day(6) })]);
+  assert.equal(merge(without, added).cards[0].definitionImage, 'i.jpg');
+  assert.equal(merge(added, without).cards[0].definitionImage, 'i.jpg');
+  assert.equal(merge(removed, added).cards[0].definitionImage, undefined);
+  assert.equal(merge(added, removed).cards[0].definitionImage, undefined);
+});
+
+test('même texte mais images différentes : les deux cartes restent', () => {
+  const a = base([card('x', { word: 'Quel montage ?', definition: 'AOP', wordImage: '1.jpg' })]);
+  const b = base([card('y', { word: 'Quel montage ?', definition: 'AOP', wordImage: '2.jpg' })]);
+  assert.equal(merge(a, b).cards.length, 2);
+});
+
 test('progression : la révision la plus récente gagne, dans les deux sens', () => {
   const old = base([card('a', { review: 4, reps: 1 })]);
   const recent = base([card('a', { review: 6, reps: 2 })]);
